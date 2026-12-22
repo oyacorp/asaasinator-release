@@ -1,1 +1,4 @@
-{"defaultLaunch":"shell","appControlsTheme":"on"} 
+{
+  "defaultLaunch": "shell",
+  "appControlsTheme": "on"
+}

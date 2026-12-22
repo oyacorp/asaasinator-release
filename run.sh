@@ -16,13 +16,17 @@ if [ "$(uname -s)" = "Linux" ]; then
     echo "[ERROR] aSaaSinator needs glibc 2.38+ (found $GLIBC). Ubuntu 22.04 (glibc 2.35) is not supported; use Ubuntu 24.04+, Fedora 39+ or Debian 13+." >&2
     exit 1
   fi
-  # Load the real native libraries (RTLD_NOW) before opening a window.
-  if [ -f ./native-probe.sh ]; then
-    # shellcheck disable=SC1091
-    . ./native-probe.sh
-    probe_native || exit 1
-    probe_display || exit 1
+  # Load the real native libraries (RTLD_NOW) before opening a window. The
+  # helper ships with every complete package; without it, refuse instead of
+  # launching blind and dying inside the window loader.
+  if [ ! -f ./native-probe.sh ]; then
+    echo "[ERROR] native-probe.sh is missing from this package. Re-download a complete package, or run ./install.sh from it first." >&2
+    exit 1
   fi
+  # shellcheck disable=SC1091
+  . ./native-probe.sh
+  probe_native || exit 1
+  probe_display || exit 1
 fi
 
 exec "$BIN" "$@"
